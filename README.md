@@ -41,6 +41,30 @@ Response:
 }
 ```
 
+Domains with `"supports_references": true` in the configuration (e.g. `suurt6lk`) accept two optional fields:
+
+- `references` - a list of reference translations that the model may use when translating the input. Each reference is
+  a pair of a text in the input language (`source`) and its translation in the target language (`target`). Providing
+  references implies `use_references: true`.
+- `use_references` - whether to use reference translations. If `true` and no `references` are given, the model gathers
+  its own references. Defaults to `true` if `references` are provided and `false` otherwise.
+
+``` json
+{
+     "text": "Tere hommikust!",
+     "src": "et",
+     "tgt": "en",
+     "domain": "suurt6lk",
+     "references": [
+          {"source": "Tere õhtust!", "target": "Good evening!"}
+     ],
+     "use_references": true
+}
+```
+
+The fields are forwarded to the translation worker as part of the request message. Using them with a domain that does
+not support references returns an error.
+
 The full API documentation is available on the `/docs` endpoint path, for more info, check out the documentation
 our [public API instance](https://api.tartunlp.ai/translation/docs).
 

@@ -25,7 +25,8 @@ async def get_config(workspace_conf: tuple = Depends(check_api_key),):
         domains=[Domain(
             name=api_config.domains[domain].name,
             code=domain,
-            languages=api_config.domains[domain].languages
+            languages=api_config.domains[domain].languages,
+            supports_references=api_config.domains[domain].supports_references
         ) for domain in workspace.domains]
     )
 

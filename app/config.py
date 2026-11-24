@@ -13,6 +13,7 @@ class Workspace(BaseModel):
 class Domain(BaseModel):
     name: str
     languages: List[str]
+    supports_references: bool = False
 
 
 class APIConfig(BaseModel):
