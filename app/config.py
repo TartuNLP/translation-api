@@ -14,6 +14,7 @@ class Domain(BaseModel):
     name: str
     languages: List[str]
     supports_references: bool = False
+    supports_incremental: bool = False
 
 
 class APIConfig(BaseModel):

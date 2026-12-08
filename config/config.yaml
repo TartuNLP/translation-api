@@ -55,8 +55,10 @@ domains:  # Domains of translation engines
     ]
   suurt6lk:
     name: "Suur Tõlk"
-    # Multitask LLM translation engine (Apertus). Supports the 'references' and 'use_references' request fields.
+    # Multitask LLM translation engine (Apertus). Supports the 'references' and 'use_references' request fields, and
+    # incremental translation (the 'incremental' and 'final' fields).
     supports_references: true
+    supports_incremental: true
     languages: [
       "est-est", "est-eng", "est-fin", "est-ger", "est-lit", "est-lav", "est-nor", "est-hun", "est-rus", "est-ukr", "est-kca", "est-koi", "est-kpv", "est-krl", "est-lud", "est-mdf", "est-mhr", "est-mns", "est-mrj", "est-myv", "est-olo", "est-udm", "est-vep", "est-liv", "est-vro", "est-sma", "est-sme", "est-smn", "est-sms", "est-smj", "est-sje", "est-sju", "est-vot", "est-izh_alamaluuga", "est-izh_soikkola", "est-sjd_antonova", "est-sjd_kuruch",
       "eng-eng", "eng-est", "eng-fin", "eng-ger", "eng-lit", "eng-lav", "eng-nor", "eng-hun", "eng-rus", "eng-ukr", "eng-kca", "eng-koi", "eng-kpv", "eng-krl", "eng-lud", "eng-mdf", "eng-mhr", "eng-mns", "eng-mrj", "eng-myv", "eng-olo", "eng-udm", "eng-vep", "eng-liv", "eng-vro", "eng-sma", "eng-sme", "eng-smn", "eng-sms", "eng-smj", "eng-sje", "eng-sju", "eng-vot", "eng-izh_alamaluuga", "eng-izh_soikkola", "eng-sjd_antonova", "eng-sjd_kuruch",
