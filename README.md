@@ -41,7 +41,7 @@ Response:
 }
 ```
 
-Domains with `"supports_references": true` in the configuration (e.g. `suurt6lk`) accept two optional fields:
+Domain with `"supports_references": true` in the configuration accept two optional fields:
 
 - `references` - a list of reference translations that the model may use when translating the input. Each reference is
   a pair of a text in the input language (`source`) and its translation in the target language (`target`). Providing
@@ -54,7 +54,7 @@ Domains with `"supports_references": true` in the configuration (e.g. `suurt6lk`
      "text": "Tere hommikust!",
      "src": "et",
      "tgt": "en",
-     "domain": "suurt6lk",
+     "domain": "general",
      "references": [
           {"source": "Tere õhtust!", "target": "Good evening!"}
      ],
@@ -65,13 +65,30 @@ Domains with `"supports_references": true` in the configuration (e.g. `suurt6lk`
 The fields are forwarded to the translation worker as part of the request message. Using them with a domain that does
 not support references returns an error.
 
-Domains with `"supports_incremental": true` (e.g. `suurt6lk`) can translate a text that is still growing, such as live
+Domain with `"supports_terminology": true` accept a terminology list in the optional field
+`terminology`: terms in the input language (`source`), each with the translation that the model should use in the
+target language (`target`). Cannot be combined with references or incremental translation.
+
+``` json
+{
+     "text": "Nõukogu kinnitas eelmise koosoleku protokolli.",
+     "src": "et",
+     "tgt": "de",
+     "domain": "general",
+     "terminology": [
+          {"source": "nõukogu", "target": "Rat"},
+          {"source": "protokoll", "target": "Protokoll"}
+     ]
+}
+```
+
+Domain with `"supports_incremental": true` can translate a text that is still growing, such as live
 speech, with two optional fields:
 
 - `incremental` - if `true`, the text is the text of a stream so far: send the whole text so far with each request, and
   the result is its translation so far. A result may revise words of the previous one, as the model sees more of the
   sentence, so show the latest result in place of the previous one. The last sentence is treated as unfinished, the
-  sentences before it as complete. Cannot be combined with references.
+  sentences before it as complete. Cannot be combined with references or terminology.
 - `final` - with `incremental: true`, whether the text is complete, i.e. its last sentence is finished too. Defaults to
   `false`. Send the last version of a text with `final: true`, then start the next text from where it ended.
 
@@ -80,7 +97,7 @@ speech, with two optional fields:
      "text": "Valitsus otsustas eile, et uus",
      "src": "et",
      "tgt": "en",
-     "domain": "suurt6lk",
+     "domain": "general",
      "incremental": true,
      "final": false
 }

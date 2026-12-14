@@ -15,6 +15,15 @@ class Reference(BaseModel):
                         description="Translation of the reference text in the target language.")
 
 
+class Term(BaseModel):
+    source: str = Field(...,
+                        example="nõukogu",
+                        description="Term in the input language.")
+    target: str = Field(...,
+                        example="council",
+                        description="The translation of the term in the target language that the model should use.")
+
+
 class Request(BaseModel):
     text: Union[str, List[str]] = Field(...,
                                         description="Original text input. May contain multiple sentences.",
@@ -50,6 +59,13 @@ class Request(BaseModel):
                                                        "references. Defaults to true if references are provided and "
                                                        "false otherwise. Only available for domains that support "
                                                        "references.")
+    terminology: Optional[List[Term]] = Field(None,
+                                              description="A terminology list that the model should follow when "
+                                                          "translating the input: terms in the input language, each "
+                                                          "with its translation in the target language. Only available "
+                                                          "for domains that support terminology (see "
+                                                          "'supports_terminology' in the configuration), and not "
+                                                          "together with references or incremental translation.")
     incremental: Optional[bool] = Field(None,
                                         example=True,
                                         description="Translate the text incrementally, as the text so far of a stream "
@@ -59,7 +75,8 @@ class Request(BaseModel):
                                                     "is treated as unfinished unless 'final' is true, the sentences "
                                                     "before it as complete. Only available for domains that support "
                                                     "incremental translation (see 'supports_incremental' in the "
-                                                    "configuration), and not together with references.")
+                                                    "configuration), and not together with references or "
+                                                    "terminology.")
     final: Optional[bool] = Field(None,
                                   example=False,
                                   description="With 'incremental: true', whether the text is complete, i.e. its last "
@@ -81,6 +98,15 @@ class Request(BaseModel):
             raise HTTPException(
                 status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
                 detail=f"Fields 'text' and 'references' must not contain more than {api_settings.max_input_length} "
+                       f"characters in total.")
+
+        if not self.terminology:
+            self.terminology = None
+        elif length + sum(len(term.source) + len(term.target)
+                          for term in self.terminology) > api_settings.max_input_length:
+            raise HTTPException(
+                status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+                detail=f"Fields 'text' and 'terminology' must not contain more than {api_settings.max_input_length} "
                        f"characters in total.")
 
         try:
@@ -107,6 +133,14 @@ class Request(BaseModel):
             raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
                                 detail=f"References are not supported for domain '{self.domain}'.")
 
+        if self.terminology is not None:
+            if not api_config.domains[self.domain].supports_terminology:
+                raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                                    detail=f"Terminology is not supported for domain '{self.domain}'.")
+            if self.use_references:
+                raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                                    detail="Terminology and references cannot be used together.")
+
         if self.incremental:
             if not api_config.domains[self.domain].supports_incremental:
                 raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
@@ -114,6 +148,9 @@ class Request(BaseModel):
             if self.use_references:
                 raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
                                     detail="Incremental translation does not support references.")
+            if self.terminology is not None:
+                raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                                    detail="Incremental translation does not support terminology.")
             if self.final is None:
                 self.final = False
         elif self.final is not None:
@@ -144,6 +181,8 @@ class Domain(BaseModel):
                                                   "'use_references' fields.")
     supports_incremental: bool = Field(False,
                                        description="Whether the domain supports the 'incremental' and 'final' fields.")
+    supports_terminology: bool = Field(False,
+                                       description="Whether the domain supports the 'terminology' field.")
 
 
 class Config(BaseModel):
